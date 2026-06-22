@@ -222,6 +222,46 @@
                             </div>
                         </div>
 
+                        {{-- ── Riwayat Realisasi (Read-Only) ── --}}
+                        @php $riwayatList = $indikator['realisasi_kinerja'] ?? []; @endphp
+                        @if(count($riwayatList) > 0)
+                            <div style="border-top:1px solid #f0f4f8;padding:14px 20px;background:#fafbfc;">
+                                <p style="font-size:0.68rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px;">
+                                    📋 Riwayat Realisasi
+                                </p>
+                                <div style="display:flex;flex-direction:column;gap:6px;">
+                                    @foreach($riwayatList as $r)
+                                        <div style="display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;background:#fff;border:1px solid #e9ecef;">
+                                            {{-- Badge jumlah --}}
+                                            <span style="display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:50%;background:#e0e7ff;color:#4338ca;font-size:0.8rem;font-weight:700;flex-shrink:0;">
+                                                {{ $r['jumlah_realisasi'] }}
+                                            </span>
+                                            {{-- Keterangan + Tanggal --}}
+                                            <div style="flex:1;min-width:0;">
+                                                <p style="font-size:0.83rem;color:#1f2937;font-weight:500;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                                    {{ $r['keterangan'] ?: 'Tanpa keterangan' }}
+                                                </p>
+                                                <p style="font-size:0.72rem;color:#9ca3af;margin:2px 0 0 0;">
+                                                    {{ \Carbon\Carbon::parse($r['tanggal_realisasi'])->translatedFormat('d M Y') }}
+                                                </p>
+                                            </div>
+                                            {{-- Label satuan --}}
+                                            <span style="font-size:0.7rem;font-weight:600;color:#64748b;flex-shrink:0;">
+                                                {{ $indikator['satuan'] }}
+                                            </span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @else
+                            <div style="border-top:1px solid #f0f4f8;padding:12px 20px;background:#fafbfc;">
+                                <p style="font-size:0.78rem;color:#cbd5e1;text-align:center;margin:0;">
+                                    Belum ada realisasi yang dicatat
+                                </p>
+                            </div>
+                        @endif
+                        {{-- ── / Riwayat Realisasi ── --}}
+
                         {{-- Card Bottom: Ekspektasi Pimpinan + Feedback --}}
                         <div style="border-top:1px solid #f3f4f6;display:grid;grid-template-columns:1fr 1fr;">
                             <div style="padding:14px 20px;border-right:1px solid #f3f4f6;">

@@ -39,7 +39,7 @@ class DemoSeeder extends Seeder
         $userKepala1 = User::create([
             'name' => 'Dr. Ahmad Suryadi',
             'email' => 'kepala1@simkin.test',
-            'password' => bcrypt('password'),
+            'password' => bcrypt('password123'),
             'role' => 'kepala',
             'is_active' => true,
         ]);
@@ -55,7 +55,7 @@ class DemoSeeder extends Seeder
         $userKepala2 = User::create([
             'name' => 'Dr. Siti Rahayu',
             'email' => 'kepala2@simkin.test',
-            'password' => bcrypt('password'),
+            'password' => bcrypt('password123'),
             'role' => 'kepala',
             'is_active' => true,
         ]);
@@ -132,7 +132,7 @@ class DemoSeeder extends Seeder
             $user = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
-                'password' => bcrypt('password'),
+                'password' => bcrypt('password123'),
                 'role' => 'pegawai',
                 'is_active' => true,
             ]);
