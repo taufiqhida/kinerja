@@ -212,6 +212,12 @@
             border-top: 1px solid #e2e8f0;
             padding-top: 10px;
             page-break-inside: avoid;
+            page-break-before: avoid;
+            break-before: avoid;
+        }
+        .perilaku-section {
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
         .footer-grid {
             display: table;
@@ -357,6 +363,7 @@
         </table>
 
         {{-- Penilaian Perilaku Kerja --}}
+        <div class="perilaku-section">
         <div class="section-title">Penilaian Perilaku Kerja / BerAKHLAK (Bobot 40%)</div>
         <table class="data-table">
             <thead>
@@ -393,6 +400,8 @@
         </table>
 
         {{-- Footer / Tanda Tangan Digital --}}
+        {{-- Dibungkus dalam perilaku-section agar selalu satu blok --}}
+
         <div class="footer">
             <div style="font-style: italic; color: #718096; margin-bottom: 10px; font-size: 7.5px;">
                 Dicetak otomatis dari Sistem eKinerja Puskesmas Bugangan &bull; Tanggal Cetak: {{ $tanggalCetak }}
@@ -479,6 +488,7 @@
                 </tr>
             </table>
         </div>
+        </div>{{-- end perilaku-section --}}
     </div>
 </body>
 </html>
