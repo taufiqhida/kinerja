@@ -13,6 +13,8 @@ use App\Models\RealisasiKinerja as RealisasiKinerjaModel;
 use App\Services\PerhitunganNilaiService;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Validation\Rule;
 
 class RealisasiKinerja extends Page
 {
@@ -179,7 +181,8 @@ class RealisasiKinerja extends Page
         }
 
         $rules = [
-            'selectedIndikatorId' => 'required|exists:indikator_kinerja,id',
+            // Indikator harus milik pegawai yang login
+            'selectedIndikatorId' => ['required', Rule::exists('indikator_kinerja', 'id')->where('pegawai_id', $this->pegawai?->id)],
             'jumlahRealisasi'     => 'required|integer|min:1|max:99999',
             'tanggalRealisasi'    => "required|date|after_or_equal:{$this->minTanggalRealisasi}|before_or_equal:{$this->maxTanggalRealisasi}",
         ];
@@ -276,7 +279,11 @@ class RealisasiKinerja extends Page
 
     public function hapusRealisasi(int $id): void
     {
-        RealisasiKinerjaModel::where('id', $id)->delete();
+        $dihapus = RealisasiKinerjaModel::where('id', $id)
+            ->whereIn('indikator_kinerja_id', $this->indikatorMilikSendiri())
+            ->delete();
+        if (! $dihapus) return;
+
         $this->loadData();
 
         Notification::make()->title('Dihapus')->body('Realisasi berhasil dihapus.')->success()->send();
@@ -284,10 +291,20 @@ class RealisasiKinerja extends Page
 
     public function hapusBukti(int $id): void
     {
-        BuktiDukungLink::where('id', $id)->delete();
+        $dihapus = BuktiDukungLink::where('id', $id)
+            ->whereIn('indikator_kinerja_id', $this->indikatorMilikSendiri())
+            ->delete();
+        if (! $dihapus) return;
+
         $this->loadData();
 
         Notification::make()->title('Dihapus')->body('Bukti dukung berhasil dihapus.')->success()->send();
+    }
+
+    /** Subquery ID indikator milik pegawai yang login. */
+    protected function indikatorMilikSendiri(): Builder
+    {
+        return IndikatorKinerja::where('pegawai_id', $this->pegawai?->id ?? 0)->select('id');
     }
 
     // ── Edit & Hapus Indikator (hanya sebelum dinilai kepala) ──────────────────

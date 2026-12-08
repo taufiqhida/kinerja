@@ -48,10 +48,14 @@ class DetailPegawai extends Page implements HasForms
 
     public function mount(Pegawai $record): void
     {
+        $this->kepala = Kepala::where('user_id', auth()->id())->first();
+
+        // Kepala hanya boleh membuka pegawai bawahannya sendiri
+        abort_unless($this->kepala && (int) $record->kepala_id === $this->kepala->id, 403);
+
         $record->load(['jabatan', 'unitKerja', 'indikatorKinerja.realisasiKinerja', 'indikatorKinerja.buktiDukung']);
         $this->record = $record;
-        $this->kepala = Kepala::where('user_id', auth()->id())->first();
-        
+
         $this->periodeOptions = PeriodePenilaian::orderBy('tahun', 'desc')
             ->orderBy('tanggal_mulai', 'desc')
             ->pluck('nama_periode', 'id')
@@ -164,8 +168,18 @@ class DetailPegawai extends Page implements HasForms
      */
     protected function doSimpanHasil(): void
     {
+        // Hanya indikator milik pegawai ini pada periode yang sedang dibuka
+        $indikatorValid = IndikatorKinerja::where('pegawai_id', $this->record->id)
+            ->where('periode_id', $this->periodeAktif->id)
+            ->pluck('id')
+            ->flip();
+
         // Jika ada overall rating, terapkan ke semua indikator yang belum punya nilai
         foreach ($this->penilaianHasil as $indikatorId => $data) {
+            if (! $indikatorValid->has($indikatorId)) {
+                continue;
+            }
+
             $nilai = $data['nilai'] ?: $this->overallPenilaianHasil;
             if (empty($nilai)) {
                 continue;
