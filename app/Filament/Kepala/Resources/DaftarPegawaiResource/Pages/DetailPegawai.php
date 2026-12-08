@@ -43,6 +43,9 @@ class DetailPegawai extends Page implements HasForms
     public function updatedSelectedPeriodeId(): void
     {
         $this->periodeAktif = PeriodePenilaian::find($this->selectedPeriodeId);
+
+        // Jangan bawa pilihan nilai dari periode sebelumnya
+        $this->reset('penilaianHasil', 'overallPenilaianHasil', 'indikators', 'penilaianPerilaku', 'nilaiAkhir');
         $this->loadData();
     }
 
